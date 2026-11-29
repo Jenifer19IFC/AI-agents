@@ -31,11 +31,11 @@ AI-agents/
 
 ```mermaid
 flowchart TD
-    START([START]) --> R[reasoning<br/><small>LLM decide a próxima ação</small>]
-    R -- "pediu ferramenta" --> V[validate_rules<br/><small>valida regras de negócio</small>]
-    R -- "resposta final ou limite de iterações" --> F[final_response<br/><small>consolida o status</small>]
+    START([START]) --> R[reasoning<br/>LLM decide a próxima ação]
+    R -- "pediu ferramenta" --> V[validate_rules<br/>valida regras de negócio]
+    R -- "resposta final ou limite de iterações" --> F[final_response<br/>consolida o status]
     V -- "regra violada (BLOQUEIO)" --> R
-    V -- "chamada aprovada" --> T[execute_tools<br/><small>buscar_empresa · consultar_assinatura · incluir_creditos</small>]
+    V -- "chamada aprovada" --> T[execute_tools<br/>buscar_empresa<br/>consultar_assinatura<br/>incluir_creditos]
     T --> R
     F --> END([END])
 ```
