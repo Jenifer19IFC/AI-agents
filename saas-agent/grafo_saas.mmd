@@ -1,0 +1,22 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	reasoning(reasoning)
+	validate_rules(validate_rules)
+	execute_tools(execute_tools<hr/><small><em>__tools = buscar_empresa, consultar_assinatura, incluir_creditos</em></small>)
+	final_response(final_response)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> reasoning;
+	execute_tools --> reasoning;
+	reasoning -.-> final_response;
+	reasoning -.-> validate_rules;
+	validate_rules -.-> execute_tools;
+	validate_rules -.-> reasoning;
+	final_response --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
