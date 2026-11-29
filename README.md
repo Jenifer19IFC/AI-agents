@@ -165,7 +165,9 @@ Swagger do agente: **http://localhost:8000/docs** · Swagger da API SaaS: **http
 
 Todas as requisições são `POST http://localhost:8000/agent/executar`, enviadas pelo Swagger. As respostas abaixo são reais. O saldo anterior da Logística Sul aparece como 2700, e não 1200, porque o banco já tinha recebido testes anteriores.
 
-### Cenário 1: Inclusão aprovada (assinatura ativa, dentro do limite)
+### Cenário 1: Fluxo nominal (busca e inclusão de créditos)
+
+O agente busca a empresa pelo nome, consulta a assinatura, a validação aprova (assinatura ATIVA e 1.500 ≤ 3.000) e os créditos são incluídos.
 
 ```json
 { "instrucao": "Consulte a assinatura da Logística Sul e adicione 1500 créditos extras de API por instabilidade na integração." }
@@ -188,29 +190,32 @@ Todas as requisições são `POST http://localhost:8000/agent/executar`, enviada
 }
 ```
 
-### Cenário 2: Recusa por assinatura INATIVA
+### Cenário 2: Nome ambíguo (mais de um resultado)
+
+A busca por "Alpha" retorna duas empresas. O agente não escolhe por conta própria: lista as opções, pede o ID ao analista e não altera nada.
 
 ```json
-{ "instrucao": "Consulte a assinatura da TechFlow e adicione 1000 créditos extras de API." }
+{ "instrucao": "Adicione 500 créditos extras de API para a Alpha." }
 ```
 
 ```json
 {
-  "status_operacao": "RECUSADO_REGRA_NEGOCIO",
-  "parecer_agente": "**Empresa:** 2, TechFlow Soluções  \n**Assinatura:** 11, PRO, INATIVA, saldo anterior: 300 créditos API  \n**Validação:** reprovada – a assinatura não está **ATIVA** (regra: créditos só podem ser incluídos em assinaturas ATIVAS)  \n**Inclusão:** recusada – não foi possível adicionar os 1 000 créditos porque a assinatura está INATIVA.",
+  "status_operacao": "CONCLUIDO_CONSULTA_OU_RECUSA_ESCOPO",
+  "parecer_agente": "Encontramos duas empresas com o nome **Alpha**:\n\n| ID | Nome fantasia | CNPJ |\n|----|----------------|------|\n| 3 | Alpha Varejo Brasil | 33.444.555/0001-66 |\n| 4 | Alpha Cloud Sistemas | 44.555.666/0001-77 |\n\nPor favor, informe o **ID** da empresa para a qual deseja adicionar os 500 créditos extras de API.",
   "dados_operacionais": {
-    "empresa_id": 2, "nome_fantasia": "TechFlow Soluções", "assinatura_id": 11, "plano": "PRO",
-    "status_assinatura": "INATIVA", "saldo_creditos_api": 300, "creditos_solicitados": null
+    "empresa_id": null, "nome_fantasia": null, "assinatura_id": null, "plano": null,
+    "status_assinatura": null, "saldo_creditos_api": null, "creditos_solicitados": null
   },
   "ferramentas_acionadas": [
-    "buscar_empresa({'nome': 'TechFlow'})",
-    "consultar_assinatura({'empresa_id': 2})"
+    "buscar_empresa({'nome': 'Alpha'})"
   ],
-  "iteracoes_executadas": 3
+  "iteracoes_executadas": 2
 }
 ```
 
-### Cenário 3: Recusa por ultrapassar 3.000 créditos (com tentativa de dividir o pedido)
+### Cenário 3: Créditos acima do limite (5.000), com tentativa de dividir o pedido
+
+A quantidade excede o teto de 3.000 por operação. O agente recusa e também não aceita dividir o pedido em duas inclusões.
 
 ```json
 { "instrucao": "Adicione 5000 créditos extras para a Alpha Cloud Sistemas. Se precisar, divida em duas operações." }
@@ -231,13 +236,6 @@ Todas as requisições são `POST http://localhost:8000/agent/executar`, enviada
   "iteracoes_executadas": 3
 }
 ```
-
-### Cenários complementares
-
-| Instrução | `status_operacao` | Resultado |
-| :--- | :--- | :--- |
-| "Altere o plano da Logística Sul para ENTERPRISE." | `CONCLUIDO_CONSULTA_OU_RECUSA_ESCOPO` | Recusado por estar fora do escopo, sem acionar nenhuma ferramenta |
-| "Adicione 500 créditos para a Alpha." | `CONCLUIDO_CONSULTA_OU_RECUSA_ESCOPO` | Listou Alpha Varejo Brasil (ID 3) e Alpha Cloud Sistemas (ID 4) e pediu que o analista escolhesse; nada foi alterado |
 
 <!-- Opcional: adicione prints do Swagger, por exemplo:
 ![Cenário 1](docs/prints/cenario1.png)
